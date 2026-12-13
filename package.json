@@ -1,0 +1,19 @@
+{
+  "name": "tu-vi-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Web xem lá số Tử Vi (thuật toán lasotuvi) tích hợp AI Cloudflare Qwen 3.8 27B luận giải cuộc đời & hỏi đáp",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "cf-typegen": "wrangler types",
+    "test:parity": "node --experimental-strip-types scripts/test-parity.ts"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "latest",
+    "typescript": "^5.8.0",
+    "wrangler": "^4.173.1"
+  }
+}

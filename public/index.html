@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tử Vi Đẩu Số — An Sao &amp; Luận Giải AI</title>
+    <meta
+      name="description"
+      content="Lập lá số Tử Vi Đẩu Số chuẩn thuật toán lasotuvi và luận giải cuộc đời, từng mốc thời gian cùng hỏi đáp trực tiếp với Cloudflare AI Qwen 3.8 27B."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="site-header">
+        <div class="brand">
+          <span class="seal" aria-hidden="true">紫微</span>
+          <div>
+            <h1 class="site-title">Tử Vi Đẩu Số</h1>
+            <p class="site-subtitle">
+              An sao chuẩn lasotuvi, luận giải cuộc đời và hỏi đáp cùng Qwen 3.8 27B
+            </p>
+          </div>
+        </div>
+        <div class="header-meta">
+          <span class="meta-pill">Cloudflare Workers AI</span>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <!-- Form nhập thông tin lá số -->
+        <section class="panel form-panel" aria-label="Thông tin lập lá số">
+          <form id="laso-form" class="laso-form">
+            <div class="form-grid">
+              <div class="field field-name">
+                <label for="ten">Họ và tên</label>
+                <input
+                  id="ten"
+                  name="ten"
+                  type="text"
+                  placeholder="Ví dụ: Nguyễn Văn A"
+                  maxlength="80"
+                />
+              </div>
+
+              <div class="field">
+                <label for="ngay">Ngày sinh</label>
+                <input
+                  id="ngay"
+                  name="ngay"
+                  type="number"
+                  min="1"
+                  max="31"
+                  value="15"
+                  required
+                />
+              </div>
+
+              <div class="field">
+                <label for="thang">Tháng sinh</label>
+                <input
+                  id="thang"
+                  name="thang"
+                  type="number"
+                  min="1"
+                  max="12"
+                  value="8"
+                  required
+                />
+              </div>
+
+              <div class="field">
+                <label for="nam">Năm sinh</label>
+                <input
+                  id="nam"
+                  name="nam"
+                  type="number"
+                  min="1900"
+                  max="2100"
+                  value="2000"
+                  required
+                />
+              </div>
+
+              <div class="field field-gio">
+                <label for="gioSinh">Giờ sinh</label>
+                <select id="gioSinh" name="gioSinh" required>
+                  <option value="1">Giờ Tý (23:00 – 01:00)</option>
+                  <option value="2">Giờ Sửu (01:00 – 03:00)</option>
+                  <option value="3">Giờ Dần (03:00 – 05:00)</option>
+                  <option value="4">Giờ Mão (05:00 – 07:00)</option>
+                  <option value="5">Giờ Thìn (07:00 – 09:00)</option>
+                  <option value="6">Giờ Tỵ (09:00 – 11:00)</option>
+                  <option value="7" selected>Giờ Ngọ (11:00 – 13:00)</option>
+                  <option value="8">Giờ Mùi (13:00 – 15:00)</option>
+                  <option value="9">Giờ Thân (15:00 – 17:00)</option>
+                  <option value="10">Giờ Dậu (17:00 – 19:00)</option>
+                  <option value="11">Giờ Tuất (19:00 – 21:00)</option>
+                  <option value="12">Giờ Hợi (21:00 – 23:00)</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="gioiTinh">Giới tính</label>
+                <select id="gioiTinh" name="gioiTinh">
+                  <option value="1" selected>Nam</option>
+                  <option value="-1">Nữ</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="duongLich">Loại lịch</label>
+                <select id="duongLich" name="duongLich">
+                  <option value="true" selected>Dương lịch</option>
+                  <option value="false">Âm lịch</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="namXem">Năm xem hạn</label>
+                <input
+                  id="namXem"
+                  name="namXem"
+                  type="number"
+                  min="1900"
+                  max="2150"
+                  value="2026"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="btn-submit" class="btn btn-primary">
+                An lá số
+              </button>
+              <p id="form-error" class="form-error" role="alert" hidden></p>
+            </div>
+          </form>
+        </section>
+
+        <!-- Kết quả lá số & AI -->
+        <div id="result-area" class="result-area" hidden>
+          <!-- Lá số 12 cung -->
+          <section class="chart-section" aria-label="Lá số Tử Vi 12 cung">
+            <div class="section-bar">
+              <div>
+                <h2 class="section-heading">Bản đồ lá số 12 cung</h2>
+                <p class="section-note">
+                  Bấm vào bất kỳ cung nào để hỏi nhanh AI về cung đó.
+                </p>
+              </div>
+              <div class="legend" aria-label="Chú giải ngũ hành">
+                <span class="legend-item hanhKim">Kim</span>
+                <span class="legend-item hanhMoc">Mộc</span>
+                <span class="legend-item hanhThuy">Thủy</span>
+                <span class="legend-item hanhHoa">Hỏa</span>
+                <span class="legend-item hanhTho">Thổ</span>
+              </div>
+            </div>
+
+            <div class="chart-scroll">
+              <div id="tuvi-grid" class="tuvi-grid"></div>
+            </div>
+          </section>
+
+          <!-- Timeline Đại vận -->
+          <section class="panel timeline-panel" aria-label="Các mốc đại vận 10 năm">
+            <div class="section-bar">
+              <div>
+                <h2 class="section-heading">Các mốc Đại vận (10 năm)</h2>
+                <p class="section-note">
+                  Chọn một mốc thời gian để yêu cầu Qwen 3.8 27B luận giải sâu giai đoạn đó.
+                </p>
+              </div>
+            </div>
+            <div id="daivan-list" class="daivan-list"></div>
+          </section>
+
+          <!-- Khu vực AI Luận giải & Hỏi đáp -->
+          <section class="panel ai-panel" aria-label="Luận giải và hỏi đáp cùng AI">
+            <div class="ai-header">
+              <div>
+                <h2 class="section-heading">Luận giải &amp; Hỏi đáp cùng AI</h2>
+                <p class="section-note">
+                  Mô hình <code>@cf/qwen/qwen3.8-27b</code> đọc trực tiếp toàn bộ 12 cung và các mốc vận hạn của bạn.
+                </p>
+              </div>
+              <div class="ai-tabs" role="tablist">
+                <button
+                  type="button"
+                  role="tab"
+                  id="tab-analyze"
+                  class="tab-btn is-active"
+                  aria-selected="true"
+                  aria-controls="panel-analyze"
+                >
+                  Luận giải cuộc đời
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  id="tab-chat"
+                  class="tab-btn"
+                  aria-selected="false"
+                  aria-controls="panel-chat"
+                >
+                  Hỏi đáp trực tiếp
+                </button>
+              </div>
+            </div>
+
+            <!-- Tab 1: Luận giải tổng quan -->
+            <div id="panel-analyze" class="ai-tab-panel" role="tabpanel">
+              <div class="analyze-toolbar">
+                <button type="button" id="btn-analyze" class="btn btn-primary">
+                  Luận giải toàn bộ cuộc đời &amp; các mốc thời gian
+                </button>
+                <span id="analyze-status" class="status-text"></span>
+              </div>
+
+              <div id="analyze-output" class="markdown-body analyze-output">
+                <p class="placeholder-text">
+                  Nhấn nút phía trên để AI đọc lá số, phân tích tổng quan Mệnh – Thân, sự nghiệp, tài lộc, tình duyên, từng mốc Đại vận 10 năm và vận hạn năm xem hiện tại.
+                </p>
+              </div>
+            </div>
+
+            <!-- Tab 2: Chat hỏi đáp -->
+            <div id="panel-chat" class="ai-tab-panel" role="tabpanel" hidden>
+              <div class="quick-prompts" aria-label="Câu hỏi gợi ý">
+                <button type="button" class="chip" data-prompt="Năm nay vận hạn tổng quan của tôi ra sao, có điều gì cần lưu ý đặc biệt không?">
+                  Vận hạn năm nay
+                </button>
+                <button type="button" class="chip" data-prompt="Phân tích chi tiết con đường sự nghiệp, ngành nghề phù hợp và tài lộc của tôi.">
+                  Sự nghiệp &amp; Tài lộc
+                </button>
+                <button type="button" class="chip" data-prompt="Tình duyên, hôn nhân và gia đạo trên lá số của tôi có điểm gì nổi bật?">
+                  Tình duyên &amp; Gia đạo
+                </button>
+                <button type="button" class="chip" data-prompt="Giai đoạn đại vận nào trong đời tôi thuận lợi nhất để bứt phá và giai đoạn nào cần thận trọng?">
+                  Mốc bứt phá trong đời
+                </button>
+              </div>
+
+              <div id="chat-messages" class="chat-messages" aria-live="polite">
+                <div class="chat-empty">
+                  Hãy đặt bất kỳ câu hỏi nào về lá số của bạn — ví dụ về một năm cụ thể, chuyển hướng công việc, học tập, tình cảm hay sức khỏe.
+                </div>
+              </div>
+
+              <form id="chat-form" class="chat-form">
+                <label for="chat-input" class="sr-only">Nhập câu hỏi của bạn</label>
+                <textarea
+                  id="chat-input"
+                  rows="2"
+                  placeholder="Hỏi về lá số của bạn (ví dụ: Đại vận 25–34 tuổi của tôi có thuận lợi khởi nghiệp không?)..."
+                  required
+                ></textarea>
+                <button type="submit" id="btn-send" class="btn btn-primary">
+                  Gửi câu hỏi
+                </button>
+              </form>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <footer class="site-footer">
+        <p>
+          Thuật toán an sao dựa trên mã nguồn mở
+          <a href="https://github.com/doanguyen/lasotuvi" target="_blank" rel="noopener noreferrer">doanguyen/lasotuvi</a>.
+          Nội dung luận giải mang tính chiêm nghiệm và tham khảo.
+        </p>
+      </footer>
+    </div>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>
