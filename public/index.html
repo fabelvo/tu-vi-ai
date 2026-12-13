@@ -142,6 +142,11 @@
               </button>
               <p id="form-error" class="form-error" role="alert" hidden></p>
             </div>
+
+            <div id="saved-charts-wrap" class="saved-charts-wrap" hidden>
+              <span class="saved-label">Lá số đã lưu:</span>
+              <div id="saved-charts-list" class="saved-charts-list"></div>
+            </div>
           </form>
         </section>
 
@@ -156,12 +161,22 @@
                   Bấm vào bất kỳ cung nào để hỏi nhanh AI về cung đó.
                 </p>
               </div>
-              <div class="legend" aria-label="Chú giải ngũ hành">
-                <span class="legend-item hanhKim">Kim</span>
-                <span class="legend-item hanhMoc">Mộc</span>
-                <span class="legend-item hanhThuy">Thủy</span>
-                <span class="legend-item hanhHoa">Hỏa</span>
-                <span class="legend-item hanhTho">Thổ</span>
+              <div class="chart-toolbar">
+                <div class="legend" aria-label="Chú giải ngũ hành">
+                  <span class="legend-item hanhKim">Kim</span>
+                  <span class="legend-item hanhMoc">Mộc</span>
+                  <span class="legend-item hanhThuy">Thủy</span>
+                  <span class="legend-item hanhHoa">Hỏa</span>
+                  <span class="legend-item hanhTho">Thổ</span>
+                </div>
+                <div class="chart-actions">
+                  <button type="button" id="btn-save-chart" class="btn btn-secondary">
+                    Lưu lá số
+                  </button>
+                  <button type="button" id="btn-export-png" class="btn btn-secondary">
+                    Tải ảnh PNG
+                  </button>
+                </div>
               </div>
             </div>
 

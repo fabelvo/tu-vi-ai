@@ -13,8 +13,8 @@
 npm install
 npm run test:parity   # Đối chiếu kết quả với Python lasotuvi gốc
 npm run typecheck     # Kiểm tra kiểu TypeScript
-npm run dev           # Chạy local với Wrangler
-npm run deploy        # Deploy lên Cloudflare Workers
+npm run dev           # Chạy local với Wrangler Pages Dev
+npm run deploy        # Deploy lên Cloudflare Pages (*.pages.dev)
 ```
 
 ## Ghi nhận

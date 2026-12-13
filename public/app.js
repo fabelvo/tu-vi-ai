@@ -14,9 +14,12 @@ const CUNG_POSITIONS = {
   12: [4, 4], // Hợi
 };
 
+const STORAGE_KEY = "tuvi_saved_charts_v1";
+
 const state = {
   laSo: null,
   laSoText: "",
+  lastInput: null,
   chatHistory: [],
   isStreaming: false,
 };
@@ -25,6 +28,10 @@ const el = {
   form: document.getElementById("laso-form"),
   btnSubmit: document.getElementById("btn-submit"),
   formError: document.getElementById("form-error"),
+  savedWrap: document.getElementById("saved-charts-wrap"),
+  savedList: document.getElementById("saved-charts-list"),
+  btnSaveChart: document.getElementById("btn-save-chart"),
+  btnExportPng: document.getElementById("btn-export-png"),
   resultArea: document.getElementById("result-area"),
   grid: document.getElementById("tuvi-grid"),
   daivanList: document.getElementById("daivan-list"),
@@ -506,7 +513,9 @@ el.form.addEventListener("submit", async (e) => {
 
     state.laSo = data.laSo;
     state.laSoText = data.laSoText;
+    state.lastInput = payload;
     state.chatHistory = [];
+    el.btnSaveChart.textContent = "Lưu lá số";
 
     renderLaSo(data.laSo);
     el.resultArea.hidden = false;
@@ -522,4 +531,343 @@ el.form.addEventListener("submit", async (e) => {
   } finally {
     el.btnSubmit.disabled = false;
   }
+});
+
+/* ================= LƯU LÁ SỐ (LOCALSTORAGE) ================= */
+function loadSavedCharts() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  } catch {
+    return [];
+  }
+}
+
+function persistSavedCharts(list) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 15)));
+  } catch {
+    // Bỏ qua nếu bộ nhớ đầy
+  }
+}
+
+function renderSavedCharts() {
+  const list = loadSavedCharts();
+  if (!list.length) {
+    el.savedWrap.hidden = true;
+    el.savedList.innerHTML = "";
+    return;
+  }
+  el.savedWrap.hidden = false;
+  el.savedList.innerHTML = "";
+
+  for (const item of list) {
+    const chip = document.createElement("span");
+    chip.className = "saved-chip";
+
+    const loadBtn = document.createElement("button");
+    loadBtn.type = "button";
+    loadBtn.className = "saved-chip-load";
+    loadBtn.textContent = `${item.ten} (${item.ngay}/${item.thang}/${item.nam})`;
+    loadBtn.addEventListener("click", () => {
+      document.getElementById("ten").value = item.ten;
+      document.getElementById("ngay").value = String(item.ngay);
+      document.getElementById("thang").value = String(item.thang);
+      document.getElementById("nam").value = String(item.nam);
+      document.getElementById("gioSinh").value = String(item.gioSinh);
+      document.getElementById("gioiTinh").value = String(item.gioiTinh);
+      document.getElementById("duongLich").value = String(item.duongLich);
+      document.getElementById("namXem").value = String(item.namXem);
+      el.form.requestSubmit();
+    });
+
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "saved-chip-del";
+    delBtn.setAttribute("aria-label", `Xóa lá số ${item.ten}`);
+    delBtn.textContent = "×";
+    delBtn.addEventListener("click", () => {
+      const next = loadSavedCharts().filter((x) => x.id !== item.id);
+      persistSavedCharts(next);
+      renderSavedCharts();
+    });
+
+    chip.appendChild(loadBtn);
+    chip.appendChild(delBtn);
+    el.savedList.appendChild(chip);
+  }
+}
+
+el.btnSaveChart.addEventListener("click", () => {
+  if (!state.lastInput) return;
+  const p = state.lastInput;
+  const id = `${p.ten}-${p.ngay}-${p.thang}-${p.nam}-${p.gioSinh}-${p.gioiTinh}-${p.duongLich}`;
+  const list = loadSavedCharts().filter((x) => x.id !== id);
+  list.unshift({ id, ...p });
+  persistSavedCharts(list);
+  renderSavedCharts();
+  el.btnSaveChart.textContent = "Đã lưu";
+  setTimeout(() => {
+    el.btnSaveChart.textContent = "Lưu lá số";
+  }, 1800);
+});
+
+renderSavedCharts();
+
+/* ================= XUẤT ẢNH PNG SẮC NÉT (CANVAS 2D) ================= */
+const HANH_COLORS = {
+  hanhKim: "#6e6147",
+  hanhMoc: "#246642",
+  hanhThuy: "#215785",
+  hanhHoa: "#ad3429",
+  hanhTho: "#8f5c20",
+};
+
+function slugifyFilename(name) {
+  return (name || "la-so")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/gi, "d")
+    .replace(/[^a-zA-Z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .toLowerCase() || "la-so";
+}
+
+function exportLaSoToPng(laSo) {
+  const { thienBan, thapNhiCung } = laSo;
+  const W = 2000;
+  const H = 1620;
+  const pad = 44;
+  const gridX = pad;
+  const gridY = 96;
+  const gridW = W - pad * 2;
+  const gridH = H - gridY - pad;
+  const cellW = gridW / 4;
+  const cellH = gridH / 4;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext("2d");
+
+  // Nền giấy dó
+  ctx.fillStyle = "#f6f3eb";
+  ctx.fillRect(0, 0, W, H);
+
+  // Tiêu đề trên cùng
+  ctx.fillStyle = "#9b2c2c";
+  ctx.font = '600 32px Georgia, "Times New Roman", serif';
+  ctx.textAlign = "left";
+  ctx.fillText("LÁ SỐ TỬ VI ĐẨU SỐ", pad, 62);
+
+  ctx.fillStyle = "#6e675b";
+  ctx.font = '500 20px "Be Vietnam Pro", system-ui, sans-serif';
+  ctx.textAlign = "right";
+  ctx.fillText(
+    `${thienBan.ten} · ${thienBan.ngayDuong}/${thienBan.thangDuong}/${thienBan.namDuong} (DL) · Năm xem ${thienBan.namXem}`,
+    W - pad,
+    60
+  );
+
+  // Vẽ 12 cung
+  for (const cung of thapNhiCung) {
+    const [row, col] = CUNG_POSITIONS[cung.cungSo];
+    const x = gridX + (col - 1) * cellW;
+    const y = gridY + (row - 1) * cellH;
+
+    ctx.fillStyle = cung.cungChu === "Mệnh" ? "#f6e8e6" : "#fcfbf7";
+    ctx.fillRect(x, y, cellW, cellH);
+
+    ctx.strokeStyle = "#c2b7a1";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x, y, cellW, cellH);
+
+    // Header cung
+    ctx.fillStyle = "#6e675b";
+    ctx.font = '500 17px "Be Vietnam Pro", system-ui, sans-serif';
+    ctx.textAlign = "left";
+    ctx.fillText(`${cung.cungTen} · ${cung.hanhCung}`, x + 16, y + 32);
+
+    ctx.fillStyle = "#1d1b18";
+    ctx.font = '700 20px "Be Vietnam Pro", system-ui, sans-serif';
+    ctx.textAlign = "center";
+    const titleText = cung.cungThan ? `${cung.cungChu} [Thân]` : cung.cungChu;
+    ctx.fillText(titleText, x + cellW / 2, y + 32);
+
+    ctx.fillStyle = "#9b2c2c";
+    ctx.font = '700 18px "Be Vietnam Pro", system-ui, sans-serif';
+    ctx.textAlign = "right";
+    ctx.fillText(String(cung.cungDaiHan), x + cellW - 16, y + 32);
+
+    // Đường kẻ dưới header cung
+    ctx.strokeStyle = "#dcd5c5";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(x + 14, y + 44);
+    ctx.lineTo(x + cellW - 14, y + 44);
+    ctx.stroke();
+
+    // Chính tinh
+    const chinhTinh = cung.cungSao.filter((s) => s.saoLoai === 1);
+    let starTopY = y + 74;
+    ctx.textAlign = "center";
+    if (chinhTinh.length) {
+      for (const s of chinhTinh) {
+        ctx.fillStyle = HANH_COLORS[s.cssSao] || "#1d1b18";
+        ctx.font = '700 22px Georgia, "Times New Roman", serif';
+        const label = s.saoDacTinh ? `${s.saoTen} (${s.saoDacTinh})` : s.saoTen;
+        ctx.fillText(label, x + cellW / 2, starTopY);
+        starTopY += 26;
+      }
+    } else {
+      ctx.fillStyle = "#6e675b";
+      ctx.font = '500 17px "Be Vietnam Pro", system-ui, sans-serif';
+      ctx.fillText("Vô chính diệu", x + cellW / 2, starTopY);
+      starTopY += 24;
+    }
+
+    // Phụ tinh tốt (trái) & xấu (phải)
+    const catTinh = cung.cungSao.filter(
+      (s) => s.saoLoai > 1 && s.saoLoai < 10 && s.vongTrangSinh === 0
+    );
+    const satTinh = cung.cungSao.filter(
+      (s) => s.saoLoai >= 10 && s.vongTrangSinh === 0
+    );
+    const listStartY = Math.max(starTopY + 12, y + 118);
+    const maxRows = 9;
+    const lineH = 21;
+
+    ctx.font = '500 15.5px "Be Vietnam Pro", system-ui, sans-serif';
+    ctx.textAlign = "left";
+    catTinh.slice(0, maxRows).forEach((s, idx) => {
+      ctx.fillStyle = HANH_COLORS[s.cssSao] || "#1d1b18";
+      const label = s.saoDacTinh ? `${s.saoTen} (${s.saoDacTinh})` : s.saoTen;
+      ctx.fillText(label, x + 16, listStartY + idx * lineH);
+    });
+
+    ctx.textAlign = "right";
+    satTinh.slice(0, maxRows).forEach((s, idx) => {
+      ctx.fillStyle = HANH_COLORS[s.cssSao] || "#1d1b18";
+      const label = s.saoDacTinh ? `${s.saoTen} (${s.saoDacTinh})` : s.saoTen;
+      ctx.fillText(label, x + cellW - 16, listStartY + idx * lineH);
+    });
+
+    // Chân cung: Tràng sinh | Tuần/Triệt | Tiểu hạn
+    const footY = y + cellH - 18;
+    ctx.strokeStyle = "#dcd5c5";
+    ctx.beginPath();
+    ctx.moveTo(x + 14, footY - 22);
+    ctx.lineTo(x + cellW - 14, footY - 22);
+    ctx.stroke();
+
+    const trangSinh = cung.cungSao.find((s) => s.vongTrangSinh === 1);
+    ctx.fillStyle = "#5d574d";
+    ctx.font = '600 15.5px "Be Vietnam Pro", system-ui, sans-serif';
+    ctx.textAlign = "left";
+    if (trangSinh) ctx.fillText(trangSinh.saoTen, x + 16, footY);
+
+    const flags = [];
+    if (cung.tuanTrung) flags.push("TUẦN");
+    if (cung.trietLo) flags.push("TRIỆT");
+    if (flags.length) {
+      ctx.fillStyle = "#9b2c2c";
+      ctx.font = '700 15px "Be Vietnam Pro", system-ui, sans-serif';
+      ctx.textAlign = "center";
+      ctx.fillText(flags.join(" · "), x + cellW / 2, footY);
+    }
+
+    ctx.fillStyle = "#5d574d";
+    ctx.font = '600 15.5px "Be Vietnam Pro", system-ui, sans-serif';
+    ctx.textAlign = "right";
+    ctx.fillText(cung.cungTieuHan, x + cellW - 16, footY);
+  }
+
+  // Ô Thiên Bàn ở giữa (2x2)
+  const tbX = gridX + cellW;
+  const tbY = gridY + cellH;
+  const tbW = cellW * 2;
+  const tbH = cellH * 2;
+
+  ctx.fillStyle = "#fcfbf7";
+  ctx.fillRect(tbX, tbY, tbW, tbH);
+  ctx.strokeStyle = "#c2b7a1";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(tbX, tbY, tbW, tbH);
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#9b2c2c";
+  ctx.font = '700 38px Georgia, "Times New Roman", serif';
+  ctx.fillText(thienBan.ten, tbX + tbW / 2, tbY + 86);
+
+  ctx.fillStyle = "#4a453c";
+  ctx.font = '500 21px "Be Vietnam Pro", system-ui, sans-serif';
+  ctx.fillText(
+    `${thienBan.amDuongNamSinh} ${thienBan.namNu} · ${thienBan.amDuongMenh}`,
+    tbX + tbW / 2,
+    tbY + 124
+  );
+
+  ctx.strokeStyle = "#dcd5c5";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(tbX + 60, tbY + 154);
+  ctx.lineTo(tbX + tbW - 60, tbY + 154);
+  ctx.stroke();
+
+  const rows = [
+    ["Dương lịch", `${thienBan.ngayDuong}/${thienBan.thangDuong}/${thienBan.namDuong}`],
+    [
+      "Âm lịch",
+      `${thienBan.ngayAm}/${thienBan.thangAm}/${thienBan.namAm}${thienBan.thangNhuan ? " (nhuận)" : ""}`,
+    ],
+    ["Năm / Giờ sinh", `${thienBan.canNamTen} ${thienBan.chiNamTen} · ${thienBan.gioSinh}`],
+    ["Năm xem hạn", `${thienBan.namXem} (${thienBan.canChiNamXem}) · ${thienBan.tuoiAm} tuổi`],
+    ["Bản Mệnh", thienBan.banMenh],
+    ["Cục", thienBan.tenCuc],
+    ["Mệnh chủ", thienBan.menhChu],
+    ["Thân chủ", thienBan.thanChu],
+  ];
+
+  let rY = tbY + 210;
+  for (let i = 0; i < rows.length; i += 2) {
+    const left = rows[i];
+    const right = rows[i + 1];
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#6e675b";
+    ctx.font = '500 17px "Be Vietnam Pro", system-ui, sans-serif';
+    ctx.fillText(left[0], tbX + 64, rY);
+    ctx.fillStyle = "#1d1b18";
+    ctx.font = '600 21px "Be Vietnam Pro", system-ui, sans-serif';
+    ctx.fillText(left[1], tbX + 64, rY + 28);
+
+    if (right) {
+      ctx.fillStyle = "#6e675b";
+      ctx.font = '500 17px "Be Vietnam Pro", system-ui, sans-serif';
+      ctx.fillText(right[0], tbX + tbW / 2 + 24, rY);
+      ctx.fillStyle = "#1d1b18";
+      ctx.font = '600 21px "Be Vietnam Pro", system-ui, sans-serif';
+      ctx.fillText(right[1], tbX + tbW / 2 + 24, rY + 28);
+    }
+    rY += 86;
+  }
+
+  // Hộp sinh khắc cuối Thiên Bàn
+  ctx.fillStyle = "#efeade";
+  ctx.fillRect(tbX + 64, tbY + tbH - 96, tbW - 128, 52);
+  ctx.fillStyle = "#4a453c";
+  ctx.font = '600 20px "Be Vietnam Pro", system-ui, sans-serif';
+  ctx.textAlign = "center";
+  ctx.fillText(thienBan.sinhKhac, tbX + tbW / 2, tbY + tbH - 63);
+
+  const link = document.createElement("a");
+  link.download = `la-so-tu-vi-${slugifyFilename(thienBan.ten)}.png`;
+  link.href = canvas.toDataURL("image/png");
+  link.click();
+}
+
+el.btnExportPng.addEventListener("click", () => {
+  if (!state.laSo) return;
+  exportLaSoToPng(state.laSo);
 });

@@ -1,19 +1,9 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "tu-vi-ai",
-  "main": "src/index.ts",
+  "pages_build_output_dir": "./public",
   "compatibility_date": "2026-12-13",
-  "assets": {
-    "directory": "./public",
-    "binding": "ASSETS"
-  },
   "ai": {
     "binding": "AI"
-  },
-  "observability": {
-    "enabled": true,
-    "traces": {
-      "enabled": true
-    }
   }
 }
