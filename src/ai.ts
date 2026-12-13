@@ -71,7 +71,7 @@ export function parseLaSoInput(body: Record<string, unknown>): LaSoInput {
 export async function runQwenStream(
   env: PagesEnv,
   messages: { role: "system" | "user" | "assistant"; content: string }[],
-  maxTokens = 4096,
+  maxTokens = 16384,
   reasoningEffort: "low" | "medium" = "low"
 ): Promise<Response> {
   const aiStream = await (env.AI.run as Function)(QWEN_MODEL, {

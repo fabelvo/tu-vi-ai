@@ -22,6 +22,7 @@ const state = {
   lastInput: null,
   chatHistory: [],
   isStreaming: false,
+  periodMode: "detailed", // "short" | "detailed"
 };
 
 const el = {
@@ -39,7 +40,8 @@ const el = {
   tabChat: document.getElementById("tab-chat"),
   panelAnalyze: document.getElementById("panel-analyze"),
   panelChat: document.getElementById("panel-chat"),
-  btnAnalyze: document.getElementById("btn-analyze"),
+  btnAnalyzeFull: document.getElementById("btn-analyze-full"),
+  btnAnalyzeShort: document.getElementById("btn-analyze-short"),
   analyzeStatus: document.getElementById("analyze-status"),
   analyzeOutput: document.getElementById("analyze-output"),
   chatMessages: document.getElementById("chat-messages"),
@@ -284,9 +286,21 @@ function renderLaSo(laSo) {
       <div class="dv-stars">${escapeHtml(dv.chinhTinh.join(", "))}</div>
     `;
     item.addEventListener("click", () => {
-      askAboutPrompt(
-        `Hãy phân tích chi tiết Đại vận ${dv.tuoiBatDau}–${dv.tuoiKetThuc} tuổi (năm ${dv.namBatDau}–${dv.namKetThuc}) đi qua cung ${dv.cungChu} (${dv.cungTen}): cơ hội, thử thách và lời khuyên cụ thể.`
-      );
+      document
+        .querySelectorAll(".daivan-item.is-selected")
+        .forEach((n) => n.classList.remove("is-selected"));
+      item.classList.add("is-selected");
+      runAnalyze({
+        mode: state.periodMode,
+        period: {
+          tuoiBatDau: dv.tuoiBatDau,
+          tuoiKetThuc: dv.tuoiKetThuc,
+          namBatDau: dv.namBatDau,
+          namKetThuc: dv.namKetThuc,
+          cungChu: dv.cungChu,
+          cungTen: dv.cungTen,
+        },
+      });
     });
     el.daivanList.appendChild(item);
   }
@@ -347,18 +361,32 @@ async function readSSEStream(response, onChunk) {
   return fullText;
 }
 
-async function runAnalyze() {
+async function runAnalyze({ mode = "detailed", period = null } = {}) {
   if (!state.laSoText || state.isStreaming) return;
+  switchTab("analyze");
+  el.panelAnalyze.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
   state.isStreaming = true;
-  el.btnAnalyze.disabled = true;
-  el.analyzeStatus.textContent = "Qwen 3.8 27B đang đọc lá số và luận giải...";
-  el.analyzeOutput.innerHTML = `<p class="placeholder-text">Đang khởi tạo luận giải...</p>`;
+  el.btnAnalyzeFull.disabled = true;
+  el.btnAnalyzeShort.disabled = true;
+
+  const modeLabel = mode === "short" ? "ngắn gọn" : "chi tiết";
+  const targetLabel = period
+    ? `Đại vận ${period.tuoiBatDau}–${period.tuoiKetThuc} tuổi (${period.namBatDau}–${period.namKetThuc})`
+    : "toàn bộ cuộc đời";
+
+  el.analyzeStatus.textContent = `Đang luận ${modeLabel}: ${targetLabel}...`;
+  el.analyzeOutput.innerHTML = `<p class="placeholder-text">Đang luận giải...</p>`;
 
   try {
     const res = await fetch("/api/analyze", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ laSoText: state.laSoText }),
+      body: JSON.stringify({
+        laSoText: state.laSoText,
+        mode,
+        period: period || undefined,
+      }),
     });
 
     if (!res.ok) {
@@ -369,25 +397,40 @@ async function runAnalyze() {
     const full = await readSSEStream(res, (text) => {
       el.analyzeOutput.innerHTML =
         renderMarkdown(text) ||
-        `<p class="placeholder-text">Đang suy luận lá số...</p>`;
+        `<p class="placeholder-text">Đang phân tích lá số...</p>`;
     });
 
     if (!full.trim()) {
-      el.analyzeOutput.innerHTML = `<p class="placeholder-text">Không nhận được nội dung phản hồi từ AI.</p>`;
+      el.analyzeOutput.innerHTML = `<p class="placeholder-text">Không nhận được nội dung phản hồi.</p>`;
     }
-    el.analyzeStatus.textContent = "Đã hoàn tất luận giải.";
+    el.analyzeStatus.textContent = `Đã xong (${modeLabel} · ${targetLabel}).`;
   } catch (err) {
     el.analyzeStatus.textContent = "";
     el.analyzeOutput.innerHTML = `<p class="form-error">${escapeHtml(
-      err instanceof Error ? err.message : "Không thể kết nối AI."
+      err instanceof Error ? err.message : "Không thể kết nối máy chủ."
     )}</p>`;
   } finally {
     state.isStreaming = false;
-    el.btnAnalyze.disabled = false;
+    el.btnAnalyzeFull.disabled = false;
+    el.btnAnalyzeShort.disabled = false;
   }
 }
 
-el.btnAnalyze.addEventListener("click", runAnalyze);
+el.btnAnalyzeFull.addEventListener("click", () =>
+  runAnalyze({ mode: "detailed" })
+);
+el.btnAnalyzeShort.addEventListener("click", () =>
+  runAnalyze({ mode: "short" })
+);
+
+document.querySelectorAll(".mode-btn[data-mode]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    state.periodMode = btn.dataset.mode === "short" ? "short" : "detailed";
+    document
+      .querySelectorAll(".mode-btn[data-mode]")
+      .forEach((b) => b.classList.toggle("is-active", b === btn));
+  });
+});
 
 function appendChatBubble(role, htmlContent) {
   const empty = el.chatMessages.querySelector(".chat-empty");
@@ -415,7 +458,7 @@ async function sendChatMessage(question) {
 
   const assistantBubble = appendChatBubble(
     "assistant",
-    `<p class="placeholder-text">Qwen 3.8 27B đang phân tích...</p>`
+    `<p class="placeholder-text">Đang phân tích...</p>`
   );
 
   try {
@@ -515,15 +558,16 @@ el.form.addEventListener("submit", async (e) => {
     state.laSoText = data.laSoText;
     state.lastInput = payload;
     state.chatHistory = [];
-    el.btnSaveChart.textContent = "Lưu lá số";
+    const saveSpan = el.btnSaveChart.querySelector("span");
+    if (saveSpan) saveSpan.textContent = "Lưu lá số";
 
     renderLaSo(data.laSo);
     el.resultArea.hidden = false;
     el.analyzeStatus.textContent = "";
-    el.analyzeOutput.innerHTML = `<p class="placeholder-text">Lá số đã sẵn sàng. Nhấn <strong>Luận giải toàn bộ cuộc đời &amp; các mốc thời gian</strong> để bắt đầu.</p>`;
-    el.chatMessages.innerHTML = `<div class="chat-empty">Lá số của <strong>${escapeHtml(
+    el.analyzeOutput.innerHTML = `<p class="placeholder-text">Chọn nút luận toàn bộ cuộc đời hoặc bấm vào một mốc Đại vận phía trên.</p>`;
+    el.chatMessages.innerHTML = `<div class="chat-empty">Đặt câu hỏi bất kỳ về lá số của <strong>${escapeHtml(
       data.laSo.thienBan.ten
-    )}</strong> đã được nạp. Bạn có thể bấm một câu hỏi gợi ý, bấm vào cung/mốc đại vận hoặc nhập câu hỏi bên dưới.</div>`;
+    )}</strong>.</div>`;
   } catch (err) {
     el.formError.textContent =
       err instanceof Error ? err.message : "Đã xảy ra lỗi.";
@@ -607,21 +651,24 @@ el.btnSaveChart.addEventListener("click", () => {
   list.unshift({ id, ...p });
   persistSavedCharts(list);
   renderSavedCharts();
-  el.btnSaveChart.textContent = "Đã lưu";
-  setTimeout(() => {
-    el.btnSaveChart.textContent = "Lưu lá số";
-  }, 1800);
+  const labelSpan = el.btnSaveChart.querySelector("span");
+  if (labelSpan) {
+    labelSpan.textContent = "Đã lưu";
+    setTimeout(() => {
+      labelSpan.textContent = "Lưu lá số";
+    }, 1800);
+  }
 });
 
 renderSavedCharts();
 
 /* ================= XUẤT ẢNH PNG SẮC NÉT (CANVAS 2D) ================= */
 const HANH_COLORS = {
-  hanhKim: "#6e6147",
-  hanhMoc: "#246642",
-  hanhThuy: "#215785",
-  hanhHoa: "#ad3429",
-  hanhTho: "#8f5c20",
+  hanhKim: "#57534e",
+  hanhMoc: "#166534",
+  hanhThuy: "#1d4ed8",
+  hanhHoa: "#b91c1c",
+  hanhTho: "#92400e",
 };
 
 function slugifyFilename(name) {

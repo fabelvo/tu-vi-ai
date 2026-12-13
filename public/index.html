@@ -3,15 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Tử Vi Đẩu Số — An Sao &amp; Luận Giải AI</title>
+    <title>Tử Vi Đẩu Số</title>
     <meta
       name="description"
-      content="Lập lá số Tử Vi Đẩu Số chuẩn thuật toán lasotuvi và luận giải cuộc đời, từng mốc thời gian cùng hỏi đáp trực tiếp với Cloudflare AI Qwen 3.8 27B."
+      content="Lập lá số Tử Vi Đẩu Số, luận giải toàn bộ cuộc đời theo từng mốc thời gian và hỏi đáp trực tiếp."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Cormorant+Garamond:wght@600;700&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="/styles.css" />
@@ -19,18 +19,7 @@
   <body>
     <div class="page-shell">
       <header class="site-header">
-        <div class="brand">
-          <span class="seal" aria-hidden="true">紫微</span>
-          <div>
-            <h1 class="site-title">Tử Vi Đẩu Số</h1>
-            <p class="site-subtitle">
-              An sao chuẩn lasotuvi, luận giải cuộc đời và hỏi đáp cùng Qwen 3.8 27B
-            </p>
-          </div>
-        </div>
-        <div class="header-meta">
-          <span class="meta-pill">Cloudflare Workers AI</span>
-        </div>
+        <h1 class="site-title">Tử Vi Đẩu Số</h1>
       </header>
 
       <main class="main-content">
@@ -44,7 +33,7 @@
                   id="ten"
                   name="ten"
                   type="text"
-                  placeholder="Ví dụ: Nguyễn Văn A"
+                  placeholder="Nguyễn Văn A"
                   maxlength="80"
                 />
               </div>
@@ -138,31 +127,30 @@
 
             <div class="form-actions">
               <button type="submit" id="btn-submit" class="btn btn-primary">
-                An lá số
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M12 3v18M3 12h18" />
+                </svg>
+                <span>An lá số</span>
               </button>
               <p id="form-error" class="form-error" role="alert" hidden></p>
             </div>
 
             <div id="saved-charts-wrap" class="saved-charts-wrap" hidden>
-              <span class="saved-label">Lá số đã lưu:</span>
+              <span class="saved-label">Đã lưu</span>
               <div id="saved-charts-list" class="saved-charts-list"></div>
             </div>
           </form>
         </section>
 
-        <!-- Kết quả lá số & AI -->
+        <!-- Kết quả lá số & Luận giải -->
         <div id="result-area" class="result-area" hidden>
           <!-- Lá số 12 cung -->
           <section class="chart-section" aria-label="Lá số Tử Vi 12 cung">
             <div class="section-bar">
-              <div>
-                <h2 class="section-heading">Bản đồ lá số 12 cung</h2>
-                <p class="section-note">
-                  Bấm vào bất kỳ cung nào để hỏi nhanh AI về cung đó.
-                </p>
-              </div>
+              <h2 class="section-heading">Lá số 12 cung</h2>
               <div class="chart-toolbar">
-                <div class="legend" aria-label="Chú giải ngũ hành">
+                <div class="legend" aria-label="Ngũ hành">
                   <span class="legend-item hanhKim">Kim</span>
                   <span class="legend-item hanhMoc">Mộc</span>
                   <span class="legend-item hanhThuy">Thủy</span>
@@ -171,10 +159,16 @@
                 </div>
                 <div class="chart-actions">
                   <button type="button" id="btn-save-chart" class="btn btn-secondary">
-                    Lưu lá số
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                      <path d="M6 4h12a1 1 0 0 1 1 1v15l-7-4-7 4V5a1 1 0 0 1 1-1Z" />
+                    </svg>
+                    <span>Lưu lá số</span>
                   </button>
                   <button type="button" id="btn-export-png" class="btn btn-secondary">
-                    Tải ảnh PNG
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                      <path d="M12 4v11m0 0-4-4m4 4 4-4M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2" />
+                    </svg>
+                    <span>Tải ảnh PNG</span>
                   </button>
                 </div>
               </div>
@@ -188,25 +182,19 @@
           <!-- Timeline Đại vận -->
           <section class="panel timeline-panel" aria-label="Các mốc đại vận 10 năm">
             <div class="section-bar">
-              <div>
-                <h2 class="section-heading">Các mốc Đại vận (10 năm)</h2>
-                <p class="section-note">
-                  Chọn một mốc thời gian để yêu cầu Qwen 3.8 27B luận giải sâu giai đoạn đó.
-                </p>
+              <h2 class="section-heading">Các mốc Đại vận</h2>
+              <div class="mode-switch" role="group" aria-label="Độ dài luận giải mốc thời gian">
+                <button type="button" class="mode-btn" data-mode="short">Ngắn gọn</button>
+                <button type="button" class="mode-btn is-active" data-mode="detailed">Chi tiết</button>
               </div>
             </div>
             <div id="daivan-list" class="daivan-list"></div>
           </section>
 
-          <!-- Khu vực AI Luận giải & Hỏi đáp -->
-          <section class="panel ai-panel" aria-label="Luận giải và hỏi đáp cùng AI">
+          <!-- Khu vực Luận giải & Hỏi đáp -->
+          <section class="panel ai-panel" aria-label="Luận giải và hỏi đáp">
             <div class="ai-header">
-              <div>
-                <h2 class="section-heading">Luận giải &amp; Hỏi đáp cùng AI</h2>
-                <p class="section-note">
-                  Mô hình <code>@cf/qwen/qwen3.8-27b</code> đọc trực tiếp toàn bộ 12 cung và các mốc vận hạn của bạn.
-                </p>
-              </div>
+              <h2 class="section-heading">Luận giải</h2>
               <div class="ai-tabs" role="tablist">
                 <button
                   type="button"
@@ -216,7 +204,7 @@
                   aria-selected="true"
                   aria-controls="panel-analyze"
                 >
-                  Luận giải cuộc đời
+                  Luận giải
                 </button>
                 <button
                   type="button"
@@ -226,23 +214,30 @@
                   aria-selected="false"
                   aria-controls="panel-chat"
                 >
-                  Hỏi đáp trực tiếp
+                  Hỏi đáp
                 </button>
               </div>
             </div>
 
-            <!-- Tab 1: Luận giải tổng quan -->
+            <!-- Tab 1: Luận giải toàn bộ cuộc đời & từng mốc -->
             <div id="panel-analyze" class="ai-tab-panel" role="tabpanel">
               <div class="analyze-toolbar">
-                <button type="button" id="btn-analyze" class="btn btn-primary">
-                  Luận giải toàn bộ cuộc đời &amp; các mốc thời gian
+                <button type="button" id="btn-analyze-full" class="btn btn-primary">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                    <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22V5.5Z" />
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+                  </svg>
+                  <span>Luận toàn bộ cuộc đời (Chi tiết)</span>
+                </button>
+                <button type="button" id="btn-analyze-short" class="btn btn-secondary">
+                  <span>Luận toàn bộ cuộc đời (Ngắn gọn)</span>
                 </button>
                 <span id="analyze-status" class="status-text"></span>
               </div>
 
               <div id="analyze-output" class="markdown-body analyze-output">
                 <p class="placeholder-text">
-                  Nhấn nút phía trên để AI đọc lá số, phân tích tổng quan Mệnh – Thân, sự nghiệp, tài lộc, tình duyên, từng mốc Đại vận 10 năm và vận hạn năm xem hiện tại.
+                  Chọn nút luận toàn bộ cuộc đời hoặc bấm vào một mốc Đại vận phía trên.
                 </p>
               </div>
             </div>
@@ -266,7 +261,7 @@
 
               <div id="chat-messages" class="chat-messages" aria-live="polite">
                 <div class="chat-empty">
-                  Hãy đặt bất kỳ câu hỏi nào về lá số của bạn — ví dụ về một năm cụ thể, chuyển hướng công việc, học tập, tình cảm hay sức khỏe.
+                  Đặt câu hỏi bất kỳ về lá số của bạn.
                 </div>
               </div>
 
@@ -275,25 +270,20 @@
                 <textarea
                   id="chat-input"
                   rows="2"
-                  placeholder="Hỏi về lá số của bạn (ví dụ: Đại vận 25–34 tuổi của tôi có thuận lợi khởi nghiệp không?)..."
+                  placeholder="Nhập câu hỏi về lá số của bạn..."
                   required
                 ></textarea>
                 <button type="submit" id="btn-send" class="btn btn-primary">
-                  Gửi câu hỏi
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                    <path d="M5 12h14m-6-6 6 6-6 6" />
+                  </svg>
+                  <span>Gửi</span>
                 </button>
               </form>
             </div>
           </section>
         </div>
       </main>
-
-      <footer class="site-footer">
-        <p>
-          Thuật toán an sao dựa trên mã nguồn mở
-          <a href="https://github.com/doanguyen/lasotuvi" target="_blank" rel="noopener noreferrer">doanguyen/lasotuvi</a>.
-          Nội dung luận giải mang tính chiêm nghiệm và tham khảo.
-        </p>
-      </footer>
     </div>
 
     <script src="/app.js" type="module"></script>

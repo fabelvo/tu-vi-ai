@@ -49,7 +49,7 @@ ${laSoText}`;
     return await runQwenStream(
       env,
       [{ role: "system", content: systemWithChart }, ...history],
-      2048,
+      8192,
       "low"
     );
   } catch (err) {
