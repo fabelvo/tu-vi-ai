@@ -320,11 +320,12 @@ el.tabAnalyze.addEventListener("click", () => switchTab("analyze"));
 el.tabChat.addEventListener("click", () => switchTab("chat"));
 
 /** Đọc SSE stream từ Cloudflare Workers AI (hỗ trợ cả định dạng Workers AI & OpenAI delta) */
-async function readSSEStream(response, onChunk) {
+async function readSSEStream(response, onChunk, onReasoning) {
   const reader = response.body.getReader();
   const decoder = new TextDecoder("utf-8");
   let buffer = "";
   let fullText = "";
+  let reasoningStarted = false;
 
   while (true) {
     const { done, value } = await reader.read();
@@ -342,6 +343,11 @@ async function readSSEStream(response, onChunk) {
 
       try {
         const parsed = JSON.parse(payload);
+        const reasoningPiece = parsed.choices?.[0]?.delta?.reasoning;
+        if (reasoningPiece && !fullText && !reasoningStarted) {
+          reasoningStarted = true;
+          if (onReasoning) onReasoning();
+        }
         const piece =
           typeof parsed.response === "string"
             ? parsed.response
@@ -394,11 +400,17 @@ async function runAnalyze({ mode = "detailed", period = null } = {}) {
       throw new Error(errData.error || `Lỗi máy chủ (${res.status})`);
     }
 
-    const full = await readSSEStream(res, (text) => {
-      el.analyzeOutput.innerHTML =
-        renderMarkdown(text) ||
-        `<p class="placeholder-text">Đang phân tích lá số...</p>`;
-    });
+    const full = await readSSEStream(
+      res,
+      (text) => {
+        el.analyzeOutput.innerHTML =
+          renderMarkdown(text) ||
+          `<p class="placeholder-text">Đang viết luận giải...</p>`;
+      },
+      () => {
+        el.analyzeStatus.textContent = `Đang tổng hợp các cung & sao (${targetLabel})...`;
+      }
+    );
 
     if (!full.trim()) {
       el.analyzeOutput.innerHTML = `<p class="placeholder-text">Không nhận được nội dung phản hồi.</p>`;
