@@ -26,6 +26,7 @@ const state = {
 };
 
 const el = {
+  mobileToc: document.getElementById("mobile-toc"),
   form: document.getElementById("laso-form"),
   btnSubmit: document.getElementById("btn-submit"),
   formError: document.getElementById("form-error"),
@@ -377,6 +378,27 @@ function renderLaSo(laSo) {
   }
 }
 
+function setMobileSection(sectionName) {
+  document.querySelectorAll("[data-mobile-section]").forEach((sec) => {
+    sec.classList.toggle(
+      "is-mobile-active",
+      sec.dataset.mobileSection === sectionName
+    );
+  });
+  document.querySelectorAll(".toc-btn[data-section]").forEach((btn) => {
+    btn.classList.toggle("is-active", btn.dataset.section === sectionName);
+  });
+  if (window.matchMedia("(max-width: 768px)").matches) {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+}
+
+document.querySelectorAll(".toc-btn[data-section]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    setMobileSection(btn.dataset.section || "chart");
+  });
+});
+
 function switchTab(tabName) {
   const isAnalyze = tabName === "analyze";
   el.tabAnalyze.classList.toggle("is-active", isAnalyze);
@@ -440,8 +462,11 @@ async function readSSEStream(response, onChunk, onReasoning) {
 
 async function runAnalyze({ mode = "detailed", period = null } = {}) {
   if (!state.laSoText || state.isStreaming) return;
+  setMobileSection("ai");
   switchTab("analyze");
-  el.panelAnalyze.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  if (!window.matchMedia("(max-width: 768px)").matches) {
+    el.panelAnalyze.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
 
   state.isStreaming = true;
   el.btnAnalyzeFull.disabled = true;
@@ -590,8 +615,11 @@ async function sendChatMessage(question) {
 }
 
 function askAboutPrompt(promptText) {
+  setMobileSection("ai");
   switchTab("chat");
-  el.panelChat.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  if (!window.matchMedia("(max-width: 768px)").matches) {
+    el.panelChat.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
   sendChatMessage(promptText);
 }
 
@@ -651,6 +679,9 @@ el.form.addEventListener("submit", async (e) => {
 
     renderLaSo(data.laSo);
     el.resultArea.hidden = false;
+    el.mobileToc.hidden = false;
+    document.body.classList.add("has-laso");
+    setMobileSection("chart");
     el.analyzeStatus.textContent = "";
     el.analyzeOutput.innerHTML = `<p class="placeholder-text">Chọn nút luận toàn bộ cuộc đời hoặc bấm vào một mốc Đại vận phía trên.</p>`;
     el.chatMessages.classList.remove("is-expanded");

@@ -117,6 +117,11 @@ body {
   min-width: 0;
 }
 
+/* Mobile TOC — ẩn trên desktop */
+.mobile-toc {
+  display: none;
+}
+
 /* Panels */
 .main-content {
   display: flex;
@@ -985,12 +990,58 @@ body {
 /* Mobile & small tablet: chuyển lá số sang bố cục Thiên Bàn trên cùng + 12 cung 2 cột dễ đọc, không cần vuốt ngang */
 @media (max-width: 768px) {
   .page-shell {
-    padding: 18px 14px 48px;
+    padding: 16px 14px 48px;
   }
 
   .site-header {
-    padding-bottom: 14px;
-    margin-bottom: 18px;
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+  }
+
+  .mobile-toc {
+    position: sticky;
+    top: 8px;
+    z-index: 30;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    padding: 4px;
+    margin-bottom: 16px;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+  }
+
+  .mobile-toc[hidden] {
+    display: none;
+  }
+
+  .toc-btn {
+    border: none;
+    background: transparent;
+    min-height: 38px;
+    padding: 6px 4px;
+    border-radius: 8px;
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--color-ink-secondary);
+    cursor: pointer;
+    transition: background-color 150ms var(--ease), color 150ms var(--ease);
+  }
+
+  .toc-btn.is-active {
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  body.has-laso [data-mobile-section] {
+    display: none;
+  }
+
+  body.has-laso [data-mobile-section].is-mobile-active {
+    display: block;
   }
 
   .main-content,

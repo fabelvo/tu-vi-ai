@@ -22,9 +22,17 @@
         <h1 class="site-title">Tử Vi Đẩu Số</h1>
       </header>
 
+      <!-- Thanh tab mục lục dành riêng cho điện thoại -->
+      <nav id="mobile-toc" class="mobile-toc" aria-label="Mục lục nhanh" hidden>
+        <button type="button" class="toc-btn" data-section="form">Nhập liệu</button>
+        <button type="button" class="toc-btn is-active" data-section="chart">Lá số</button>
+        <button type="button" class="toc-btn" data-section="daivan">Đại vận</button>
+        <button type="button" class="toc-btn" data-section="ai">Luận giải</button>
+      </nav>
+
       <main class="main-content">
         <!-- Form nhập thông tin lá số -->
-        <section class="panel form-panel" aria-label="Thông tin lập lá số">
+        <section class="panel form-panel" data-mobile-section="form" aria-label="Thông tin lập lá số">
           <form id="laso-form" class="laso-form">
             <div class="form-grid">
               <div class="field field-name">
@@ -146,7 +154,7 @@
         <!-- Kết quả lá số & Luận giải -->
         <div id="result-area" class="result-area" hidden>
           <!-- Lá số 12 cung -->
-          <section class="chart-section" aria-label="Lá số Tử Vi 12 cung">
+          <section class="chart-section" data-mobile-section="chart" aria-label="Lá số Tử Vi 12 cung">
             <div class="section-bar">
               <h2 class="section-heading">Lá số 12 cung</h2>
               <div class="chart-toolbar">
@@ -180,7 +188,7 @@
           </section>
 
           <!-- Timeline Đại vận -->
-          <section class="panel timeline-panel" aria-label="Các mốc đại vận 10 năm">
+          <section class="panel timeline-panel" data-mobile-section="daivan" aria-label="Các mốc đại vận 10 năm">
             <div class="section-bar">
               <h2 class="section-heading">Các mốc Đại vận</h2>
               <div class="mode-switch" role="group" aria-label="Độ dài luận giải mốc thời gian">
@@ -192,7 +200,7 @@
           </section>
 
           <!-- Khu vực Luận giải & Hỏi đáp -->
-          <section class="panel ai-panel" aria-label="Luận giải và hỏi đáp">
+          <section class="panel ai-panel" data-mobile-section="ai" aria-label="Luận giải và hỏi đáp">
             <div class="ai-header">
               <h2 class="section-heading">Luận giải</h2>
               <div class="ai-tabs" role="tablist">
