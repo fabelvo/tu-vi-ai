@@ -59,9 +59,8 @@ function escapeHtml(str) {
     .replaceAll("'", "&#39;");
 }
 
-/** Chuyển Markdown cơ bản sang HTML an toàn (sau khi đã escape HTML) */
+/** Chuyển Markdown đầy đủ (heading, bảng, blockquote, list lồng nhau, bold/italic/code) sang HTML an toàn */
 function renderMarkdown(rawText) {
-  // Lọc bỏ block <think>...</think> nếu model reasoning trả về
   const cleaned = rawText
     .replace(/<think>[\s\S]*?<\/think>/gi, "")
     .replace(/<think>[\s\S]*$/i, "")
@@ -88,26 +87,91 @@ function renderMarkdown(rawText) {
   const inlineFormat = (text) =>
     text
       .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, "$1<em>$2</em>")
       .replace(/`([^`]+)`/g, "<code>$1</code>");
 
-  for (const line of lines) {
-    const trimmed = line.trim();
+  const isTableRow = (s) => /^\|.+\|$/.test(s) || (s.includes("|") && s.split("|").length >= 3);
+  const isTableSep = (s) => /^\|?[\s:-]+\|[\s|:-]+$/.test(s);
+  const parseCells = (s) =>
+    s
+      .replace(/^\|/, "")
+      .replace(/\|$/, "")
+      .split("|")
+      .map((c) => c.trim());
+
+  let i = 0;
+  while (i < lines.length) {
+    const trimmed = lines[i].trim();
+
     if (!trimmed) {
       closeLists();
+      i++;
       continue;
     }
+
+    // Markdown Table: header + separator + body rows
+    if (
+      isTableRow(trimmed) &&
+      i + 1 < lines.length &&
+      isTableSep(lines[i + 1].trim())
+    ) {
+      closeLists();
+      const headers = parseCells(trimmed);
+      i += 2; // bỏ qua dòng header và dòng separator
+      const rows = [];
+      while (i < lines.length && isTableRow(lines[i].trim()) && !isTableSep(lines[i].trim())) {
+        rows.push(parseCells(lines[i].trim()));
+        i++;
+      }
+      html.push('<div class="md-table-wrap"><table class="md-table"><thead><tr>');
+      for (const h of headers) {
+        html.push(`<th>${inlineFormat(h)}</th>`);
+      }
+      html.push("</tr></thead><tbody>");
+      for (const r of rows) {
+        html.push("<tr>");
+        for (let c = 0; c < headers.length; c++) {
+          html.push(`<td>${inlineFormat(r[c] ?? "")}</td>`);
+        }
+        html.push("</tr>");
+      }
+      html.push("</tbody></table></div>");
+      continue;
+    }
+
+    // Blockquote (> ...)
+    if (trimmed.startsWith("&gt;")) {
+      closeLists();
+      const quoteLines = [];
+      while (i < lines.length && lines[i].trim().startsWith("&gt;")) {
+        quoteLines.push(lines[i].trim().replace(/^&gt;\s?/, ""));
+        i++;
+      }
+      html.push(
+        `<blockquote>${quoteLines.map((l) => `<p>${inlineFormat(l)}</p>`).join("")}</blockquote>`
+      );
+      continue;
+    }
+
+    // Horizontal rule
     if (/^---+$/.test(trimmed)) {
       closeLists();
       html.push("<hr />");
+      i++;
       continue;
     }
+
+    // Headings
     const hMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
     if (hMatch) {
       closeLists();
       const level = Math.min(hMatch[1].length + 1, 4);
       html.push(`<h${level}>${inlineFormat(hMatch[2])}</h${level}>`);
+      i++;
       continue;
     }
+
+    // Unordered list
     const ulMatch = trimmed.match(/^[-*•]\s+(.+)$/);
     if (ulMatch) {
       if (inOl) {
@@ -119,23 +183,30 @@ function renderMarkdown(rawText) {
         inUl = true;
       }
       html.push(`<li>${inlineFormat(ulMatch[1])}</li>`);
+      i++;
       continue;
     }
-    const olMatch = trimmed.match(/^\d+\.\s+(.+)$/);
+
+    // Ordered list (giữ nguyên số thứ tự thật như 1., 2., 3. dù có list con xen giữa)
+    const olMatch = trimmed.match(/^(\d+)\.\s+(.+)$/);
     if (olMatch) {
       if (inUl) {
         html.push("</ul>");
         inUl = false;
       }
+      const startNum = Number(olMatch[1]);
       if (!inOl) {
-        html.push("<ol>");
+        html.push(`<ol start="${startNum}">`);
         inOl = true;
       }
-      html.push(`<li>${inlineFormat(olMatch[1])}</li>`);
+      html.push(`<li value="${startNum}">${inlineFormat(olMatch[2])}</li>`);
+      i++;
       continue;
     }
+
     closeLists();
     html.push(`<p>${inlineFormat(trimmed)}</p>`);
+    i++;
   }
 
   closeLists();
@@ -447,12 +518,12 @@ document.querySelectorAll(".mode-btn[data-mode]").forEach((btn) => {
 function appendChatBubble(role, htmlContent) {
   const empty = el.chatMessages.querySelector(".chat-empty");
   if (empty) empty.remove();
+  el.chatMessages.classList.add("is-expanded");
 
   const div = document.createElement("div");
   div.className = `msg ${role === "user" ? "msg-user" : "msg-assistant markdown-body"}`;
   div.innerHTML = htmlContent;
   el.chatMessages.appendChild(div);
-  el.chatMessages.scrollTop = el.chatMessages.scrollHeight;
   return div;
 }
 
@@ -488,12 +559,17 @@ async function sendChatMessage(question) {
       throw new Error(errData.error || `Lỗi máy chủ (${res.status})`);
     }
 
-    const full = await readSSEStream(res, (text) => {
-      assistantBubble.innerHTML =
-        renderMarkdown(text) ||
-        `<p class="placeholder-text">Đang suy luận...</p>`;
-      el.chatMessages.scrollTop = el.chatMessages.scrollHeight;
-    });
+    const full = await readSSEStream(
+      res,
+      (text) => {
+        assistantBubble.innerHTML =
+          renderMarkdown(text) ||
+          `<p class="placeholder-text">Đang viết câu trả lời...</p>`;
+      },
+      () => {
+        assistantBubble.innerHTML = `<p class="placeholder-text">Đang tổng hợp các cung & sao...</p>`;
+      }
+    );
 
     const cleanedAnswer = full
       .replace(/<think>[\s\S]*?<\/think>/gi, "")
@@ -577,6 +653,7 @@ el.form.addEventListener("submit", async (e) => {
     el.resultArea.hidden = false;
     el.analyzeStatus.textContent = "";
     el.analyzeOutput.innerHTML = `<p class="placeholder-text">Chọn nút luận toàn bộ cuộc đời hoặc bấm vào một mốc Đại vận phía trên.</p>`;
+    el.chatMessages.classList.remove("is-expanded");
     el.chatMessages.innerHTML = `<div class="chat-empty">Đặt câu hỏi bất kỳ về lá số của <strong>${escapeHtml(
       data.laSo.thienBan.ten
     )}</strong>.</div>`;
