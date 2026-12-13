@@ -73,13 +73,15 @@ function parseLaSoInput(body: Record<string, unknown>): LaSoInput {
 async function runQwenStream(
   env: Env,
   messages: { role: "system" | "user" | "assistant"; content: string }[],
-  maxTokens = 4096
+  maxTokens = 4096,
+  reasoningEffort: "low" | "medium" = "low"
 ): Promise<Response> {
   const aiStream = await (env.AI.run as Function)(QWEN_MODEL, {
     messages,
     stream: true,
     max_tokens: maxTokens,
     temperature: 0.65,
+    reasoning_effort: reasoningEffort,
   });
 
   if (aiStream instanceof ReadableStream) {
@@ -188,7 +190,8 @@ Hãy luận giải chi tiết, có chiều sâu theo đúng cấu trúc sau:
             { role: "system", content: SYSTEM_PROMPT_BASE },
             { role: "user", content: userPrompt },
           ],
-          4096
+          4096,
+          "medium"
         );
       } catch (err) {
         console.error(
@@ -259,7 +262,8 @@ ${laSoText}`;
         return await runQwenStream(
           env,
           [{ role: "system", content: systemWithChart }, ...history],
-          2048
+          2048,
+          "low"
         );
       } catch (err) {
         console.error(
