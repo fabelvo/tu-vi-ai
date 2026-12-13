@@ -961,27 +961,180 @@ body {
 }
 
 /* Responsive */
+@media (max-width: 1040px) {
+  .page-shell {
+    padding: 24px 18px 56px;
+  }
+
+  .tuvi-grid {
+    grid-template-columns: repeat(4, minmax(185px, 1fr));
+    min-width: 740px;
+  }
+
+  .thienban-cell {
+    padding: 18px 20px;
+  }
+}
+
 @media (max-width: 960px) {
   .form-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 640px) {
+/* Mobile & small tablet: chuyển lá số sang bố cục Thiên Bàn trên cùng + 12 cung 2 cột dễ đọc, không cần vuốt ngang */
+@media (max-width: 768px) {
   .page-shell {
-    padding: 20px 14px 48px;
+    padding: 18px 14px 48px;
+  }
+
+  .site-header {
+    padding-bottom: 14px;
+    margin-bottom: 18px;
+  }
+
+  .main-content,
+  .result-area {
+    gap: 20px;
   }
 
   .panel {
-    padding: 18px;
+    padding: 16px;
+    border-radius: var(--radius-md);
+  }
+
+  .section-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .chart-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .legend {
+    justify-content: space-between;
+    padding: 6px 10px;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+  }
+
+  .chart-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .chart-scroll {
+    overflow-x: visible;
+    box-shadow: none;
+  }
+
+  .tuvi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto;
+    min-width: 0;
+    gap: 10px;
+    border: none;
+    background-color: transparent;
+    overflow: visible;
+  }
+
+  .thienban-cell {
+    order: -1;
+    grid-column: 1 / -1;
+    grid-row: auto;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    padding: 18px 16px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .tb-name {
+    font-size: 1.5rem;
+  }
+
+  .cung-cell {
+    grid-row: auto !important;
+    grid-column: auto !important;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    padding: 11px 10px;
+    min-height: 188px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .cung-phu-tinh {
+    font-size: 0.74rem;
+    gap: 4px;
+  }
+
+  .daivan-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .daivan-item {
+    padding: 10px 11px;
+  }
+
+  .ai-header {
+    gap: 12px;
+  }
+
+  .analyze-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .analyze-toolbar .btn {
+    width: 100%;
+    min-height: 44px;
   }
 
   .analyze-output {
     padding: 18px 16px;
   }
 
+  .markdown-body {
+    font-size: 1.05rem;
+    line-height: 1.7;
+  }
+
+  .md-table th,
+  .md-table td {
+    padding: 8px 10px;
+    font-size: 0.84rem;
+  }
+
+  .chat-messages {
+    padding: 14px;
+  }
+
+  .chat-messages.is-expanded {
+    min-height: 320px;
+    padding: 14px;
+  }
+
+  .msg-user {
+    max-width: 90%;
+  }
+
+  .msg-assistant {
+    padding: 16px 14px;
+    font-size: 1.02rem;
+  }
+}
+
+@media (max-width: 640px) {
   .form-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
   }
 
   .field-name,
@@ -989,9 +1142,72 @@ body {
     grid-column: span 2;
   }
 
+  /* Tránh iOS Safari auto-zoom khi focus input */
+  .field input,
+  .field select,
+  .chat-form textarea {
+    font-size: 16px;
+    min-height: 44px;
+  }
+
+  .form-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .form-actions .btn {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .mode-switch,
+  .ai-tabs {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .mode-btn,
+  .tab-btn {
+    min-height: 38px;
+    text-align: center;
+  }
+
+  .quick-prompts {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .chip {
+    flex-shrink: 0;
+    min-height: 36px;
+  }
+
   .chat-form {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .chat-form .btn {
+    width: 100%;
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 420px) {
+  .tuvi-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tb-rows {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .daivan-list {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
